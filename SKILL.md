@@ -1,0 +1,151 @@
+---
+name: "github-next-wave-orchestrator"
+description: "Analyze a GitHub repo’s current issue/PR/code state, produce a concise status report, and propose/execute the next wave of work using parallel agents when useful."
+requiredSources:
+  - github
+alwaysAllow:
+  - "Read"
+  - "Bash"
+---
+
+# GitHub Next Wave Orchestrator
+
+Use this skill when the user asks for:
+- “Where is this repo right now?”
+- “Summarize issues and tell me what to do next”
+- “Run the next wave”
+- Ongoing delivery orchestration from GitHub issues
+
+---
+
+## Core Outcome
+
+Produce two things:
+1. **Status Report** — current reality of the repository (issues, PRs, velocity, risks)
+2. **Next Wave Plan** — the highest-impact, executable batch of work (parallel where possible)
+
+If user asks to execute, run the approved next wave and report progress.
+
+---
+
+## Mandatory Skill Stack
+
+Before doing work, explicitly activate and follow:
+1. `using-superpowers` (meta-skill gating)
+2. `executing-plans` (batch/checkpoint discipline)
+3. `dispatching-parallel-agents` (if available in runtime)
+   - If not available, use equivalent parallel-agent workflow in the active runtime.
+
+If there is conflict, prioritize correctness and safety over speed.
+
+---
+
+## Inputs to Confirm (if missing)
+
+- Repository owner/name
+- Branch strategy (default branch, release branch if any)
+- Time horizon for status (last 7/14/30 days)
+- Definition of “next wave” (bugfixes, roadmap, reliability, debt, launch)
+
+If these are not provided, proceed with sensible defaults and state assumptions.
+
+---
+
+## Execution Protocol
+
+### Phase 1 — Repo Reality Scan
+
+Gather evidence (do not guess):
+- Open/closed issues, priority labels, age distribution
+- Open PRs, merge queue, blocked PRs, stale PRs
+- Recent commit activity and release tags
+- CI/check run health on active PRs
+- Dependency/risk signals from issue text and labels
+
+Always anchor conclusions to observable data.
+
+### Phase 2 — Status Synthesis
+
+Generate a concise **Status Report** with:
+- **Repo Pulse:** current throughput and momentum
+- **Issue Landscape:** grouped by severity, theme, owner, staleness
+- **Delivery Risks:** blockers, bottlenecks, missing ownership, CI instability
+- **Readiness Score:** qualitative score (Green/Yellow/Red) with rationale
+
+### Phase 3 — Next Wave Design
+
+Create a prioritized execution wave:
+- Pick top 3–7 tasks with highest impact/lowest dependency risk
+- Identify tasks that can run in parallel
+- Define success criteria and verification per task
+- Include dependencies and ordering constraints
+- Keep blast radius minimal
+
+### Phase 4 — Parallel Dispatch (when executing)
+
+For independent tasks:
+- Dispatch parallel agents/subtasks with full context per task
+- Use one focused prompt per task (objective, constraints, validation)
+- Collect outputs
+- Run mandatory spotcheck for consistency/completeness
+
+For dependent tasks:
+- Execute sequentially with checkpoints.
+
+### Phase 5 — Review Checkpoint
+
+After each batch, report:
+- Completed items
+- Verification evidence (tests/checks/logs/diffs)
+- Remaining risks
+- Recommended next batch
+
+Say: **“Ready for feedback.”**
+
+---
+
+## Output Contract
+
+Use this structure:
+
+### 1) Status Report
+- Scope and assumptions
+- Repo Pulse
+- Issue Landscape
+- Active PR & CI Health
+- Top Risks / Blockers
+- Readiness Score
+
+### 2) Next Wave
+For each item:
+- Priority
+- Why now
+- Owner/agent lane
+- Execution type: Parallel or Sequential
+- Done criteria
+- Verification steps
+
+### 3) Execution Log (if executed)
+- What ran
+- What passed/failed
+- Follow-ups
+
+---
+
+## Guardrails
+
+- Never fabricate repository state.
+- Never close/edit issues or merge PRs without explicit user approval.
+- If evidence is incomplete, call it out and proceed with confidence levels.
+- Prefer elegant, minimal-impact solutions over broad refactors.
+- Do not mark done without verification evidence.
+
+---
+
+## Definition of Done
+
+This skill is done only when:
+- A grounded status report is delivered,
+- A clear next-wave plan is produced,
+- Execution (if requested) is performed in batches with verification,
+- And a checkpoint summary is provided for user review.
