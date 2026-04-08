@@ -69,7 +69,10 @@ Generate a concise **Status Report** with:
 - **Repo Pulse:** current throughput and momentum
 - **Issue Landscape:** grouped by severity, theme, owner, staleness
 - **Delivery Risks:** blockers, bottlenecks, missing ownership, CI instability
-- **Readiness Score:** qualitative score (Green/Yellow/Red) with rationale
+- **Readiness Score:** Green / Yellow / Red with rationale.
+  - Green: no blocking PRs, CI passing, <3 P0 issues open, active commits in last 7 days.
+  - Yellow: any one of — CI flaky, 1–2 blocking PRs, 3–6 P0 issues, stale >14 days.
+  - Red: CI broken, merge queue blocked, >6 P0 issues, or no commits in >14 days.
 
 ### Phase 3 — Next Wave Design
 
