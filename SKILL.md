@@ -146,8 +146,4 @@ For each item:
 
 ## Definition of Done
 
-This skill is done only when:
-- A grounded status report is delivered,
-- A clear next-wave plan is produced,
-- Execution (if requested) is performed in batches with verification,
-- And a checkpoint summary is provided for user review.
+All three sections of the Output Contract delivered, with verification evidence for any executed work, ending with: **"Ready for feedback."**
