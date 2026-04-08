@@ -30,13 +30,12 @@ If user asks to execute, run the approved next wave and report progress.
 
 ## Mandatory Skill Stack
 
-Before doing work, explicitly activate and follow:
-1. `using-superpowers` (meta-skill gating)
-2. `executing-plans` (batch/checkpoint discipline)
-3. `dispatching-parallel-agents` (if available in runtime)
-   - If not available, use equivalent parallel-agent workflow in the active runtime.
+Before doing work, activate and follow in order:
+1. `using-superpowers` — meta-skill gating; if unavailable, proceed but note it.
+2. `executing-plans` — batch and checkpoint discipline; required.
+3. `dispatching-parallel-agents` — use for independent tasks; if unavailable, execute sequentially and note ordering rationale explicitly.
 
-If there is conflict, prioritize correctness and safety over speed.
+Priority rule: correctness and safety over speed. If a sub-skill is missing, fall back to its documented behavior inline and call it out in the execution log.
 
 ---
 
