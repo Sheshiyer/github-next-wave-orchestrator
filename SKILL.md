@@ -78,9 +78,14 @@ Generate a concise **Status Report** with:
 
 ### Phase 3 — Next Wave Design
 
-Create a prioritized execution wave:
-- Pick top 3–7 tasks with highest impact/lowest dependency risk
-- Identify tasks that can run in parallel
+Create a prioritized execution wave using this ranking order:
+1. Unblocks other work (dependency chains)
+2. Fixes broken CI or a P0 bug
+3. High impact, reversible (safe to ship fast)
+4. High impact, irreversible (needs review gate)
+5. Low impact — defer unless trivial
+
+Pick the top 3–7 by this ranking; aim for at least 2 that can run in parallel.
 - Define success criteria and verification per task
 - Include dependencies and ordering constraints
 - Keep blast radius minimal
