@@ -63,6 +63,8 @@ Gather evidence (do not guess):
 
 Always anchor conclusions to observable data.
 
+If the repo has zero open issues and zero open PRs, note this explicitly and skip to Phase 3 — propose seed issues based on the codebase state (missing tests, stale deps, undocumented APIs).
+
 ### Phase 2 — Status Synthesis
 
 Generate a concise **Status Report** with:
