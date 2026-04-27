@@ -24,6 +24,8 @@ Most AI coding agents answer "what should I do?" with a guess. This skill answer
 
 Two outputs, always: a **Status Report** (current reality) and a **Next Wave Plan** (highest-impact executable batch).
 
+**Copilot-aware:** each wave item is tagged with a worker lane — `human` or `copilot-swe-agent[bot]`. For eligible items, dispatch is a one-label operation; the target repo's bootstrap workflow does the rest. See [Copilot-aware dispatch](#copilot-aware-dispatch) below.
+
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=2,3&height=2" width="100%" />
 
 ## Highlights
@@ -68,6 +70,20 @@ Never closes issues or merges PRs without explicit approval. Incomplete evidence
 
 ### 🔁 Empty-repo aware
 Zero issues and zero PRs? The skill skips to proposing seed work derived from the codebase itself.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🤖 Copilot-aware dispatch
+Eligible wave items route to `copilot-swe-agent[bot]` via a single `agent-ready` label. Target-repo bootstrap files ship in [`templates/.github/`](templates/.github/).
+
+</td>
+<td width="50%" valign="top">
+
+### 🔒 Secrets-aware
+The bot-assignment PAT is referenced only by name (`COPILOT_ASSIGN_PAT`), never by value. `agent-blocked` opts any issue out of automated dispatch.
 
 </td>
 </tr>
@@ -180,10 +196,47 @@ Independent tasks are dispatched concurrently. Dependent tasks run sequentially 
 ### Phase 5 — Review Checkpoint
 
 After each batch:
-- Completed items with verification evidence
+- Completed items with verification evidence (including worker lane)
+- Copilot PR numbers and their state (draft / ready / merged) if any
 - Remaining risks
 - Recommended next batch
 - Ends with: **"Ready for feedback."**
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=2,3&height=2" width="100%" />
+
+## Copilot-aware dispatch
+
+Each task in the Next Wave is assigned to one of two **worker lanes**:
+
+| Lane | When it's picked |
+|---|---|
+| `human` | Touches secrets or infra, needs architectural judgment, or the target repo is not Copilot-bootstrapped |
+| `copilot-swe-agent[bot]` | Well-scoped issue (Goal + Acceptance criteria + Files of interest), scope fits one branch / one PR, and target repo passes preflight |
+
+**Dispatch is label-based.** Applying `agent-ready` to an eligible issue in a bootstrapped repo triggers a workflow that assigns `copilot-swe-agent[bot]`. The orchestrator never assigns the bot directly — the default `GITHUB_TOKEN` cannot; only a PAT stored in the target repo as `COPILOT_ASSIGN_PAT` can.
+
+### One-time per-repo bootstrap
+
+Copy the six files under [`templates/.github/`](templates/.github/) into the target repo and follow [`templates/README.md`](templates/README.md). The bundle includes:
+
+- `copilot-instructions.md` — repo-wide agent guidance
+- `instructions/tests.instructions.md` — no-skip / no-only rule for tests
+- `workflows/copilot-setup-steps.yml` — preinstall deps in the agent VM
+- `workflows/copilot-agent-dispatch.yml` — label → assign workflow
+- `actions/assign-copilot/action.yml` — composite action wrapping the GraphQL calls
+- `ISSUE_TEMPLATE/agent-ready-task.md` — issue body contract
+
+### Pinned constants
+
+| Constant | Value |
+|---|---|
+| Bot login | `copilot-swe-agent[bot]` |
+| Opt-in label | `agent-ready` |
+| Opt-out label | `agent-blocked` |
+| PAT secret name | `COPILOT_ASSIGN_PAT` |
+| Setup-workflow job name | `copilot-setup-steps` |
+
+> For org-owned repos, admin must first enable **Settings → Copilot → Policies → Copilot coding agent** and opt in the target repo. Full preflight steps in [`templates/README.md`](templates/README.md).
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=2,3&height=2" width="100%" />
 
@@ -204,14 +257,20 @@ Every invocation produces three sections:
   For each task:
   - Priority tier
   - Why now
-  - Owner / agent lane
+  - Worker lane: human or copilot-swe-agent[bot]
+  - Owner / agent lane (sub-role within the worker lane)
   - Execution type: Parallel or Sequential
   - Done criteria
   - Verification steps
+  - Dispatch action
+
+  Followed by a Dispatch Readiness line:
+  Dispatch: X human · Y copilot · Z blocked
 
 ### 3) Execution Log (if executed)
-  - What ran
+  - What ran (per lane)
   - What passed / failed
+  - Copilot draft-PR numbers (if any)
   - Follow-ups
 ```
 
@@ -250,6 +309,13 @@ This skill activates three supporting skills in order. Each has a documented fal
 - Surface incomplete evidence — never hide it
 - Prefer minimal-blast-radius solutions
 - Never mark done without verification evidence
+
+**Copilot-specific:**
+
+- Never attempt direct bot assignment from the skill's session — `GITHUB_TOKEN` returns 422. Dispatch by label only.
+- Never auto-approve a Copilot PR — issue creator cannot be the final approver.
+- Refuse the `copilot` lane when body lacks Acceptance criteria, scope exceeds one PR, or `agent-blocked` is present.
+- Never paste PATs into issues, comments, or logs. Reference `COPILOT_ASSIGN_PAT` only by name.
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=2,3&height=2" width="100%" />
 
